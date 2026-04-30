@@ -24,14 +24,12 @@ document.querySelectorAll('a, button, .case-image').forEach(el => {
 const canvas = document.getElementById('three-canvas');
 const scene = new THREE.Scene();
 
-// Stabile Viewport-Maße: ignorieren mobile Adressleisten-Toggles beim Scrollen
-const stableW = () => window.innerWidth;
-const stableH = () => Math.max(
-  document.documentElement.clientHeight,
-  window.visualViewport ? window.visualViewport.height : 0,
-  window.innerHeight
-);
-let viewW = stableW(), viewH = stableH();
+// Pixel-perfekte Größe IMMER vom Canvas selbst lesen (nicht vom window) —
+// so passt der Aspect garantiert zur sichtbaren Box, egal ob Scrollbar,
+// dvh-Quirks oder Hero-Padding. Das eliminiert jede Verzerrung.
+function canvasW() { return canvas.clientWidth || 1; }
+function canvasH() { return canvas.clientHeight || 1; }
+let viewW = canvasW(), viewH = canvasH();
 
 const camera = new THREE.PerspectiveCamera(60, viewW / viewH, 0.1, 100);
 camera.position.z = 6;
@@ -81,41 +79,31 @@ scene.add(points);
 
 let pointerX = 0, pointerY = 0;
 window.addEventListener('mousemove', (e) => {
-  pointerX = (e.clientX / viewW - 0.5) * 2;
-  pointerY = (e.clientY / viewH - 0.5) * 2;
+  pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+  pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
 });
 
-// Resize: ignoriert kleine Höhensprünge (Mobile-Adressleiste); reagiert nur
-// auf echte Layout-Wechsel (Width-Change oder Höhe > 140px). Wird per rAF
-// debounced, damit der Render-Loop ungestört weiterläuft.
-let resizePending = false;
-function applyResize() {
-  resizePending = false;
-  const newW = stableW();
-  const newH = stableH();
-  const dw = Math.abs(newW - viewW);
-  const dh = Math.abs(newH - viewH);
-  if (dw < 1 && dh < 140) return; // mobile URL-bar collapse: ignorieren
-  viewW = newW;
-  viewH = newH;
-  camera.aspect = viewW / viewH;
+// Per-Frame-Sync der Renderer- und Kamera-Größe an die echte Canvas-Box.
+// Kein resize-Event-Listener nötig — und auch keine Mobile-URL-Bar-Hacks,
+// weil Hero auf 100dvh ohnehin nicht atmet. Aspect bleibt immer korrekt.
+function syncSize() {
+  const w = canvasW(), h = canvasH();
+  if (w === viewW && h === viewH) return;
+  viewW = w; viewH = h;
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(viewW, viewH, false);
-  heroOffsetX = computeHeroOffsetX(); // wird im Loop sanft nachgezogen
+  renderer.setSize(w, h, false);
+  heroOffsetX = computeHeroOffsetX();
 }
-function onResize() {
-  if (resizePending) return;
-  resizePending = true;
-  requestAnimationFrame(applyResize);
-}
-window.addEventListener('resize', onResize);
-window.addEventListener('orientationchange', onResize);
+window.addEventListener('orientationchange', syncSize);
 
 // Smoothed mesh position — folgt heroOffsetX gedämpft, kein Snap
 let smoothOffsetX = heroOffsetX;
 const camLerp = { x: 0, y: 0 };
 
 (function animate() {
+  syncSize();
+
   // Konstante Mikro-Rotation
   mesh.rotation.x += 0.0028;
   mesh.rotation.y += 0.0042;
