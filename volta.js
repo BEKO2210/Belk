@@ -58,15 +58,15 @@ function buildGlasses() {
     clearcoatRoughness: 0.3
   });
 
+  // r128 unterstützt 'thickness' nicht — Glas wird über opacity + transmission simuliert
   const lensMat = new THREE.MeshPhysicalMaterial({
     color: 0xeeeeee,
     metalness: 0,
     roughness: 0.05,
     transmission: 0.92,
-    thickness: 0.3,
     transparent: true,
-    opacity: 0.85,
-    ior: 1.5,
+    opacity: 0.55,
+    reflectivity: 0.4,
     side: THREE.DoubleSide
   });
 
@@ -167,7 +167,7 @@ function buildGlasses() {
   const padGeo = new THREE.SphereGeometry(0.045, 18, 12);
   const padMat = new THREE.MeshPhysicalMaterial({
     color: 0xfff4e0, metalness: 0, roughness: 0.4,
-    transmission: 0.4, thickness: 0.1, opacity: 0.85, transparent: true
+    transmission: 0.3, opacity: 0.9, transparent: true
   });
   const lpad = new THREE.Mesh(padGeo, padMat);
   lpad.position.set(-0.18, 0.0, 0.04);
