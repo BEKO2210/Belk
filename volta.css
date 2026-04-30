@@ -169,6 +169,20 @@
 .btn.big { padding: 22px 32px; font-size: 14px; }
 .cta-row .btn-primary { flex: 1; min-width: 240px; }
 
+/* Sichtbarer AR-/Ghost-Button auf der Volta-Seite */
+.cta-row .btn-ghost {
+  background: rgba(244, 241, 234, 0.04);
+  border: 1px solid rgba(244, 241, 234, 0.35);
+  color: var(--ink);
+  backdrop-filter: blur(4px);
+}
+.cta-row .btn-ghost:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  transform: translateY(-3px);
+}
+
 .specs {
   display: grid; grid-template-columns: repeat(2, 1fr);
   gap: 0; border-top: 1px solid var(--line);

@@ -70,126 +70,195 @@ function buildGlasses() {
     side: THREE.DoubleSide
   });
 
-  // Front frame using a rounded rectangle shape extruded — better than torus
-  function makeFrameSide() {
-    const shape = new THREE.Shape();
-    const w = 0.55, h = 0.42, r = 0.18;
-    shape.moveTo(-w + r, -h);
-    shape.lineTo(w - r, -h);
-    shape.quadraticCurveTo(w, -h, w, -h + r);
-    shape.lineTo(w, h - r);
-    shape.quadraticCurveTo(w, h, w - r, h);
-    shape.lineTo(-w + r, h);
-    shape.quadraticCurveTo(-w, h, -w, h - r);
-    shape.lineTo(-w, -h + r);
-    shape.quadraticCurveTo(-w, -h, -w + r, -h);
-
-    const hole = new THREE.Path();
-    const iw = w - 0.06, ih = h - 0.06, ir = r - 0.04;
-    hole.moveTo(-iw + ir, -ih);
-    hole.lineTo(iw - ir, -ih);
-    hole.quadraticCurveTo(iw, -ih, iw, -ih + ir);
-    hole.lineTo(iw, ih - ir);
-    hole.quadraticCurveTo(iw, ih, iw - ir, ih);
-    hole.lineTo(-iw + ir, ih);
-    hole.quadraticCurveTo(-iw, ih, -iw, ih - ir);
-    hole.lineTo(-iw, -ih + ir);
-    hole.quadraticCurveTo(-iw, -ih, -iw + ir, -ih);
-    shape.holes.push(hole);
-
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.05, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 4, curveSegments: 32
-    });
-    geo.center();
-    return geo;
+  /* === Eye-shape: panto/round frame, slightly wider than tall === */
+  // Returns an array of THREE.Vector2 forming a closed eye-contour
+  function makeEyeContour(steps = 96, w = 0.48, h = 0.36, topFlatten = 0.85, bottomCurl = 1.05) {
+    const pts = [];
+    for (let i = 0; i < steps; i++) {
+      const t = (i / steps) * Math.PI * 2;
+      const cx = Math.cos(t);
+      const sy = Math.sin(t);
+      // top half slightly flatter (panto), bottom half slightly fuller
+      const yScale = sy >= 0 ? topFlatten : bottomCurl;
+      // taper outer edge slightly to suggest panto
+      const xScale = 1 + (cx > 0 ? 0.04 : -0.02);
+      pts.push(new THREE.Vector2(cx * w * xScale, sy * h * yScale));
+    }
+    return pts;
   }
 
-  const frameSideGeo = makeFrameSide();
+  // Build a tubular frame ring by sweeping a small rounded-rect cross-section along the eye contour
+  function makeFrameRing() {
+    const contour = makeEyeContour(96);
+    const v3 = contour.map(p => new THREE.Vector3(p.x, p.y, 0));
+    const path = new THREE.CatmullRomCurve3(v3, true, 'catmullrom', 0.5);
+    // Cross-section: thin oval (taller front-to-back) for acetate look
+    const tube = new THREE.TubeGeometry(path, 220, 0.022, 14, true);
+    // Slightly squash the cross-section into a flatter oval (Y axis = thickness)
+    const pos = tube.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const z = pos.getZ(i);
+      pos.setZ(i, z * 1.7); // thicker front-to-back than top-to-bottom
+    }
+    pos.needsUpdate = true;
+    tube.computeVertexNormals();
+    return tube;
+  }
 
-  const leftFrame = new THREE.Mesh(frameSideGeo, frameMat);
-  leftFrame.position.x = -0.62;
+  const frameRingGeo = makeFrameRing();
+  const leftFrame = new THREE.Mesh(frameRingGeo, frameMat);
+  leftFrame.position.x = -0.55;
   group.add(leftFrame);
-
-  const rightFrame = new THREE.Mesh(frameSideGeo, frameMat);
-  rightFrame.position.x = 0.62;
+  const rightFrame = new THREE.Mesh(frameRingGeo, frameMat);
+  rightFrame.position.x = 0.55;
   group.add(rightFrame);
 
-  // Lenses (flat plane behind frame opening)
+  // Inner rim accent — second, thinner ring slightly inset for depth
+  const rimAccentMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0a0a0a, metalness: 0.1, roughness: 0.7
+  });
+  function makeRimAccent() {
+    const contour = makeEyeContour(96, 0.46, 0.345, 0.85, 1.05);
+    const v3 = contour.map(p => new THREE.Vector3(p.x, p.y, 0));
+    const path = new THREE.CatmullRomCurve3(v3, true, 'catmullrom', 0.5);
+    return new THREE.TubeGeometry(path, 200, 0.005, 8, true);
+  }
+  const lAcc = new THREE.Mesh(makeRimAccent(), rimAccentMat);
+  lAcc.position.set(-0.55, 0, 0.018); group.add(lAcc);
+  const rAcc = new THREE.Mesh(makeRimAccent(), rimAccentMat);
+  rAcc.position.set(0.55, 0, 0.018); group.add(rAcc);
+
+  /* === Lenses — match eye-contour shape === */
   function makeLensGeo() {
-    const lensShape = new THREE.Shape();
-    const w = 0.5, h = 0.37, r = 0.15;
-    lensShape.moveTo(-w + r, -h);
-    lensShape.lineTo(w - r, -h);
-    lensShape.quadraticCurveTo(w, -h, w, -h + r);
-    lensShape.lineTo(w, h - r);
-    lensShape.quadraticCurveTo(w, h, w - r, h);
-    lensShape.lineTo(-w + r, h);
-    lensShape.quadraticCurveTo(-w, h, -w, h - r);
-    lensShape.lineTo(-w, -h + r);
-    lensShape.quadraticCurveTo(-w, -h, -w + r, -h);
-    const g = new THREE.ShapeGeometry(lensShape, 32);
+    const contour = makeEyeContour(80, 0.455, 0.34, 0.85, 1.05);
+    const lensShape = new THREE.Shape(contour);
+    const g = new THREE.ShapeGeometry(lensShape, 48);
     g.center();
     return g;
   }
-
   const leftLensMat = lensMat.clone();
   const rightLensMat = lensMat.clone();
   const leftLens = new THREE.Mesh(makeLensGeo(), leftLensMat);
-  leftLens.position.set(-0.62, 0, 0.001);
+  leftLens.position.set(-0.55, 0, 0.005);
   group.add(leftLens);
   const rightLens = new THREE.Mesh(makeLensGeo(), rightLensMat);
-  rightLens.position.set(0.62, 0, 0.001);
+  rightLens.position.set(0.55, 0, 0.005);
   group.add(rightLens);
 
-  // Bridge — small curved bar between frames
-  const bridgeGeo = new THREE.BoxGeometry(0.32, 0.06, 0.06);
-  const bridge = new THREE.Mesh(bridgeGeo, frameMat);
-  bridge.position.set(0, 0.18, 0);
+  /* === Bridge: keyhole — top arch + small drop in the middle === */
+  function makeBridge() {
+    const pts = [];
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = THREE.MathUtils.lerp(-0.18, 0.18, t);
+      // arch up at the ends, dip slightly in the middle for a keyhole feel
+      const arch = Math.sin(t * Math.PI) * 0.05;        // overall arch
+      const dip = Math.cos(t * Math.PI * 2) * 0.012;    // tiny center dip
+      pts.push(new THREE.Vector3(x, 0.20 + arch - dip, 0));
+    }
+    const path = new THREE.CatmullRomCurve3(pts);
+    return new THREE.TubeGeometry(path, 60, 0.024, 12, false);
+  }
+  const bridge = new THREE.Mesh(makeBridge(), frameMat);
   group.add(bridge);
 
-  // Nose pads (tiny)
-  const padGeo = new THREE.SphereGeometry(0.05, 16, 12);
-  const padMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4 });
+  /* === Nose pads — angled flat ovals === */
+  const padGeo = new THREE.SphereGeometry(0.045, 18, 12);
+  const padMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfff4e0, metalness: 0, roughness: 0.4,
+    transmission: 0.4, thickness: 0.1, opacity: 0.85, transparent: true
+  });
   const lpad = new THREE.Mesh(padGeo, padMat);
-  lpad.position.set(-0.16, -0.05, 0.06);
-  lpad.scale.set(0.6, 1, 0.4);
+  lpad.position.set(-0.18, 0.0, 0.04);
+  lpad.scale.set(0.5, 1.1, 0.35);
+  lpad.rotation.z = -0.25;
   group.add(lpad);
   const rpad = lpad.clone();
-  rpad.position.x = 0.16;
+  rpad.position.x = 0.18;
+  rpad.rotation.z = 0.25;
   group.add(rpad);
 
-  // Temples (curved tubes)
+  /* === Temples (Bügel) — long, slight downward curve, ear-hook at end === */
   function makeTemple(side = -1) {
-    const path = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(side * 1.17, 0.05, 0),
-      new THREE.Vector3(side * 1.5, 0.04, -0.4),
-      new THREE.Vector3(side * 1.65, 0.0, -1.0),
-      new THREE.Vector3(side * 1.6, -0.15, -1.55)
-    ]);
-    const geo = new THREE.TubeGeometry(path, 40, 0.025, 12, false);
+    const s = side;
+    // Anchor at hinge (just outside frame), sweep back to ear, then drop and curl in
+    const ctrl = [
+      new THREE.Vector3(s * 1.05, 0.04, 0.02),   // hinge attach
+      new THREE.Vector3(s * 1.08, 0.04, -0.05),  // hinge exit
+      new THREE.Vector3(s * 1.18, 0.03, -0.50),  // arm front
+      new THREE.Vector3(s * 1.20, 0.0, -1.10),   // arm middle
+      new THREE.Vector3(s * 1.12, -0.08, -1.55), // ear bend start
+      new THREE.Vector3(s * 1.00, -0.20, -1.78), // ear bend
+      new THREE.Vector3(s * 0.92, -0.30, -1.85)  // ear hook end
+    ];
+    const path = new THREE.CatmullRomCurve3(ctrl, false, 'catmullrom', 0.4);
+    const geo = new THREE.TubeGeometry(path, 80, 0.024, 12, false);
+    // Subtle taper toward the tip — scale Z (thickness) by progress
+    const pos = geo.attributes.position;
+    const segs = 80;
+    for (let i = 0; i < pos.count; i++) {
+      const ringIndex = Math.floor(i / 13); // 12 radial+1
+      const t = Math.min(1, ringIndex / segs);
+      const taper = 1 - t * 0.35;
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      // Find ring center on path
+      const center = path.getPoint(t);
+      pos.setXYZ(
+        i,
+        center.x + (x - center.x) * taper,
+        center.y + (y - center.y) * taper,
+        center.z + (z - center.z) * taper
+      );
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
     return new THREE.Mesh(geo, frameMat);
   }
   const leftTemple = makeTemple(-1);
   const rightTemple = makeTemple(1);
   group.add(leftTemple, rightTemple);
 
-  // Hinges (small cylinders at frame-temple junction)
-  const hingeGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.08, 16);
-  const hingeMat = new THREE.MeshStandardMaterial({ color: 0xc0c0c8, metalness: 0.95, roughness: 0.2 });
-  const lh = new THREE.Mesh(hingeGeo, hingeMat);
-  lh.rotation.z = Math.PI / 2;
-  lh.position.set(-1.18, 0.05, 0);
-  group.add(lh);
-  const rh = lh.clone();
-  rh.position.x = 1.18;
-  group.add(rh);
+  // Ear-tip caps (small soft acetate ends)
+  const tipGeo = new THREE.SphereGeometry(0.026, 16, 12);
+  const tipL = new THREE.Mesh(tipGeo, frameMat);
+  tipL.position.set(-0.92, -0.30, -1.85);
+  group.add(tipL);
+  const tipR = tipL.clone();
+  tipR.position.x = 0.92;
+  group.add(tipR);
 
-  // Logo dot on left temple
-  const logoGeo = new THREE.CircleGeometry(0.025, 24);
-  const logoMat = new THREE.MeshStandardMaterial({ color: 0xd8ff3c, emissive: 0x556a1f, metalness: 0.2, roughness: 0.4 });
+  /* === Hinges — visible barrel hinge at frame-temple junction === */
+  const hingeMat = new THREE.MeshStandardMaterial({ color: 0xc4c4cc, metalness: 0.95, roughness: 0.18 });
+  function makeHinge(side) {
+    const h = new THREE.Group();
+    const barrel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.028, 0.028, 0.10, 18),
+      hingeMat
+    );
+    barrel.rotation.x = Math.PI / 2;
+    h.add(barrel);
+    // tiny screw dot
+    const screw = new THREE.Mesh(
+      new THREE.CircleGeometry(0.012, 16),
+      new THREE.MeshStandardMaterial({ color: 0x222227, metalness: 0.7, roughness: 0.4 })
+    );
+    screw.position.z = 0.051;
+    h.add(screw);
+    h.position.set(side * 1.04, 0.05, 0.01);
+    return h;
+  }
+  group.add(makeHinge(-1), makeHinge(1));
+
+  /* === Brand logo — small etched dot on left temple === */
+  const logoGeo = new THREE.CircleGeometry(0.022, 24);
+  const logoMat = new THREE.MeshStandardMaterial({
+    color: 0xd8ff3c, emissive: 0x404f10, emissiveIntensity: 0.5,
+    metalness: 0.3, roughness: 0.4
+  });
   const logo = new THREE.Mesh(logoGeo, logoMat);
-  logo.position.set(-1.5, 0.08, -0.42);
-  logo.rotation.y = Math.PI / 2;
+  logo.position.set(-1.20, 0.06, -0.45);
+  logo.rotation.y = -Math.PI / 2;
   group.add(logo);
 
   group.userData = {
