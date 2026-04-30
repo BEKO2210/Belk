@@ -1,0 +1,267 @@
+/* Volta-spezifische Styles — erweitert style.css */
+
+.volta-page { background: var(--bg); }
+
+.volta-main {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  min-height: 100vh;
+  padding-top: 80px;
+}
+
+/* === 3D Stage === */
+.volta-stage {
+  position: sticky; top: 80px;
+  height: calc(100vh - 80px);
+  background: radial-gradient(ellipse at center, #16161f 0%, #0a0a12 70%);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+}
+.volta-stage canvas {
+  width: 100%; height: 100%;
+  cursor: grab;
+}
+.volta-stage canvas:active { cursor: grabbing; }
+
+.stage-badge {
+  position: absolute; top: 32px; left: 32px;
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 0.15em; color: var(--ink);
+  text-transform: uppercase;
+  padding: 8px 14px; border: 1px solid var(--line);
+  border-radius: 999px; backdrop-filter: blur(8px);
+  background: rgba(10, 10, 18, 0.78);
+}
+.stage-help {
+  position: absolute; bottom: 32px; left: 32px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--ink); display: flex; flex-direction: column; gap: 6px;
+  letter-spacing: 0.05em;
+  padding: 10px 14px; border-radius: 8px;
+  background: rgba(10, 10, 18, 0.6); backdrop-filter: blur(8px);
+}
+.stage-controls {
+  position: absolute; bottom: 32px; right: 32px;
+  display: flex; gap: 8px;
+}
+.stage-btn {
+  font-family: var(--mono); font-size: 11px;
+  padding: 10px 16px; border-radius: 999px;
+  background: rgba(244, 241, 234, 0.04);
+  border: 1px solid var(--line);
+  color: var(--ink); cursor: pointer;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+  display: inline-flex; align-items: center; gap: 8px;
+  letter-spacing: 0.05em;
+}
+.stage-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.stage-btn[aria-pressed="false"] { opacity: 0.5; }
+.dot-anim {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+.stage-btn[aria-pressed="false"] .dot-anim { animation: none; background: var(--ink-dim); box-shadow: none; }
+
+/* === Config Panel === */
+.volta-config {
+  padding: 60px 56px 80px;
+  max-width: 720px;
+}
+.volta-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900; line-height: 0.95;
+  letter-spacing: -0.04em; margin: 24px 0 20px;
+}
+.volta-title em { font-weight: 400; font-style: italic; color: var(--accent); }
+.volta-title .rev {
+  font-family: var(--mono); font-size: 0.35em; vertical-align: super;
+  color: var(--ink-dim); font-weight: 500; margin-left: 6px;
+  letter-spacing: 0.1em;
+}
+.volta-lede {
+  font-size: 16px; line-height: 1.6; color: var(--ink-dim);
+  margin-bottom: 40px; max-width: 540px;
+}
+
+.price-row {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  margin-bottom: 48px;
+}
+.price-label {
+  display: block; font-family: var(--mono); font-size: 11px;
+  color: var(--ink-dim); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.price-value {
+  font-size: 40px; font-weight: 900; letter-spacing: -0.03em; color: var(--accent);
+}
+.price-value small { font-size: 0.55em; opacity: 0.7; }
+.stock {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--ink-dim); letter-spacing: 0.1em;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.stock .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Config Blocks */
+.config-block {
+  padding: 28px 0; border-bottom: 1px solid var(--line);
+}
+.block-head {
+  display: flex; align-items: baseline; gap: 16px;
+  margin-bottom: 20px;
+}
+.block-no {
+  font-family: var(--mono); font-size: 11px; color: var(--accent);
+  letter-spacing: 0.1em;
+}
+.block-head h3 {
+  font-size: 18px; font-weight: 900; letter-spacing: -0.02em;
+  flex: 1;
+}
+.block-current {
+  font-family: var(--mono); font-size: 12px; color: var(--ink-dim);
+  letter-spacing: 0.05em;
+}
+
+.swatch-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.swatch {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--c); cursor: pointer;
+  border: 2px solid var(--line);
+  position: relative; padding: 0;
+  transition: transform 0.3s, border-color 0.3s;
+}
+.swatch:hover { transform: scale(1.1); border-color: var(--ink-dim); }
+.swatch.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(216, 255, 60, 0.15);
+}
+.swatch.lens { border-radius: 50%; }
+.swatch.lens::after {
+  content: ''; position: absolute; inset: 4px; border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.finish-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.finish-btn {
+  font-family: var(--mono); font-size: 12px;
+  padding: 12px 20px; border-radius: 999px;
+  background: transparent; border: 1px solid var(--line);
+  color: var(--ink); cursor: pointer;
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+  letter-spacing: 0.05em;
+}
+.finish-btn:hover { border-color: var(--ink-dim); }
+.finish-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+.cta-row {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin: 48px 0 40px; padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.btn.big { padding: 22px 32px; font-size: 14px; }
+.cta-row .btn-primary { flex: 1; min-width: 240px; }
+
+.specs {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 0; border-top: 1px solid var(--line);
+}
+.specs > div {
+  padding: 20px 0; border-bottom: 1px solid var(--line);
+  padding-right: 16px;
+}
+.specs > div:nth-child(2n) { padding-right: 0; padding-left: 16px; border-left: 1px solid var(--line); }
+.specs span {
+  font-family: var(--mono); font-size: 10px; color: var(--ink-dim);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  display: block; margin-bottom: 4px;
+}
+.specs p { font-size: 14px; color: var(--ink); }
+
+/* === Story Section === */
+.volta-story {
+  padding: 120px 56px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--line);
+}
+.story-grid {
+  display: grid; grid-template-columns: 1.4fr 1fr;
+  gap: 80px; max-width: 1400px; margin: 0 auto;
+}
+.story-text .section-title { font-size: clamp(2rem, 5vw, 4rem); margin: 24px 0 32px; }
+.story-text > p {
+  font-size: 16px; line-height: 1.7; color: var(--ink-dim);
+  margin-bottom: 32px; max-width: 540px;
+}
+.story-list {
+  list-style: none; font-family: var(--mono); font-size: 13px;
+  color: var(--ink); padding: 0;
+}
+.story-list li {
+  padding: 16px 0; border-top: 1px solid var(--line);
+  position: relative; padding-left: 28px;
+  letter-spacing: 0.02em; line-height: 1.5;
+}
+.story-list li::before {
+  content: '+'; position: absolute; left: 0; top: 14px;
+  color: var(--accent); font-size: 18px; font-weight: 900;
+}
+.story-list li:last-child { border-bottom: 1px solid var(--line); }
+
+.story-meta { display: flex; flex-direction: column; gap: 24px; }
+.metric {
+  padding: 32px; border: 1px solid var(--line); border-radius: 4px;
+  background: rgba(216, 255, 60, 0.02);
+}
+.metric span {
+  display: block; font-size: 56px; font-weight: 900;
+  color: var(--accent); letter-spacing: -0.03em; line-height: 1;
+  margin-bottom: 8px;
+}
+.metric p {
+  font-family: var(--mono); font-size: 11px; color: var(--ink-dim);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.footnote {
+  font-family: var(--mono); font-size: 10px; color: var(--ink-dim);
+  line-height: 1.5; padding-top: 8px;
+}
+
+/* === Responsive === */
+@media (max-width: 1360px) {
+  .volta-config { padding: 60px 32px 80px; }
+  .cta-row .btn-primary { min-width: 0; }
+}
+@media (max-width: 1100px) {
+  .volta-main { grid-template-columns: 1fr; }
+  .volta-stage {
+    position: relative; top: 0;
+    height: 60vh; min-height: 480px;
+    border-right: none; border-bottom: 1px solid var(--line);
+  }
+  .volta-config { padding: 48px 24px 60px; }
+  .story-grid { grid-template-columns: 1fr; gap: 48px; }
+  .volta-story { padding: 80px 24px; }
+}
+@media (max-width: 600px) {
+  .volta-stage { height: 50vh; min-height: 360px; }
+  .stage-help { display: none; }
+  .stage-badge { top: 16px; left: 16px; font-size: 10px; }
+  .stage-controls { bottom: 16px; right: 16px; }
+  .stage-btn { padding: 8px 12px; font-size: 10px; }
+  .price-row { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .specs { grid-template-columns: 1fr; }
+  .specs > div { padding-right: 0 !important; }
+  .specs > div:nth-child(2n) {
+    padding-left: 0 !important;
+    border-left: none !important;
+  }
+  .volta-page .demo-banner { font-size: 9px; letter-spacing: 0.06em; padding: 5px 10px; }
+}

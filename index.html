@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BELK° — Freelance Web-Designer & Independent Developer · Demo</title>
+<meta name="description" content="Demo-Portfolio von Belkis Aslani — Freelance Web-Designer & Independent Developer aus Ludwigsburg. 3D-Web, WebGL, moderne Interfaces." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<div class="grain"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<div class="demo-banner">Demo-Portfolio · alle Projekte sind Konzept-Showcases</div>
+
+<header class="nav">
+  <a href="#" class="logo">BELK<span>°</span></a>
+  <nav>
+    <a href="#services">Leistungen</a>
+    <a href="#work">Werk</a>
+    <a href="#process">Prozess</a>
+    <a href="#about">Über mich</a>
+    <a href="#contact">Kontakt</a>
+  </nav>
+  <a href="#contact" class="nav-cta">Anfrage senden →</a>
+</header>
+
+<section class="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-content">
+    <p class="kicker"><span class="dot"></span> Ludwigsburg · weltweit — Freelance Web-Designer & Independent Developer</p>
+    <h1 class="hero-title">
+      <span class="line"><span>Ich baue Inter&shy;faces</span></span>
+      <span class="line italic"><span>mit Gewicht.</span></span>
+    </h1>
+    <p class="lede">
+      Räumliches Webdesign für Marken, die nicht im Feed verschwinden wollen.
+      Three.js · WebGL · React · Next.js — Code, der genauso aussieht wie er funktioniert.
+    </p>
+    <div class="hero-actions">
+      <a href="#work" class="btn btn-primary">Arbeiten ansehen</a>
+      <a href="#contact" class="btn btn-ghost">Projekt anfragen</a>
+    </div>
+  </div>
+  <div class="hero-meta">
+    <div><span>01</span><p>WebGL Hero</p></div>
+    <div><span>02</span><p>Scroll-Choreographie</p></div>
+    <div><span>03</span><p>Custom Cursor</p></div>
+    <div><span>04</span><p>Editorial Type</p></div>
+  </div>
+  <div class="scroll-hint">Scrollen<span></span></div>
+</section>
+
+<section class="marquee">
+  <div class="marquee-track">
+    <span>Three.js</span><span>·</span>
+    <span>React</span><span>·</span>
+    <span>Next.js</span><span>·</span>
+    <span>GSAP</span><span>·</span>
+    <span>WebGL</span><span>·</span>
+    <span>Tailwind</span><span>·</span>
+    <span>TypeScript</span><span>·</span>
+    <span>Shopify</span><span>·</span>
+    <span>WordPress</span><span>·</span>
+    <span>Figma</span><span>·</span>
+    <span>Three.js</span><span>·</span>
+    <span>React</span><span>·</span>
+    <span>Next.js</span><span>·</span>
+    <span>GSAP</span><span>·</span>
+    <span>WebGL</span><span>·</span>
+    <span>Tailwind</span><span>·</span>
+    <span>TypeScript</span><span>·</span>
+    <span>Shopify</span><span>·</span>
+    <span>WordPress</span><span>·</span>
+    <span>Figma</span><span>·</span>
+  </div>
+</section>
+
+<section id="services" class="services">
+  <div class="section-head">
+    <p class="kicker">— Leistungen</p>
+    <h2 class="section-title">Was ich für <em>Sie</em> baue.</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service" data-reveal>
+      <span class="service-no">/01</span>
+      <h4>Web-Design</h4>
+      <p>Distinktive Interfaces mit klarer Haltung — keine Templates, kein „Standard-SaaS".</p>
+    </div>
+    <div class="service" data-reveal>
+      <span class="service-no">/02</span>
+      <h4>Web-Development</h4>
+      <p>Frontend bis Full-Stack — React, Next.js, TypeScript, sauberer Code, der lange hält.</p>
+    </div>
+    <div class="service" data-reveal>
+      <span class="service-no">/03</span>
+      <h4>3D Web & WebGL</h4>
+      <p>Three.js, GSAP, Shader — räumliche Erlebnisse, die auf jedem Gerät 60 fps liefern.</p>
+    </div>
+    <div class="service" data-reveal>
+      <span class="service-no">/04</span>
+      <h4>E-Commerce</h4>
+      <p>Shopify, WooCommerce, Headless-Stores — Conversion-orientiert, technisch sauber.</p>
+    </div>
+    <div class="service" data-reveal>
+      <span class="service-no">/05</span>
+      <h4>Performance & SEO</h4>
+      <p>Core Web Vitals, technisches SEO, Schema-Markup — damit Sie gefunden werden.</p>
+    </div>
+    <div class="service" data-reveal>
+      <span class="service-no">/06</span>
+      <h4>Branding & Identity</h4>
+      <p>Logo, Typografie, visuelle Sprache — Marken, die sich von der Konkurrenz abheben.</p>
+    </div>
+  </div>
+</section>
+
+<section id="work" class="work">
+  <div class="section-head">
+    <p class="kicker">— Konzept-Showcases · Demo</p>
+    <h2 class="section-title">Sechs Konzepte, <em>ein</em> Anspruch.</h2>
+    <p class="section-note">Diese Arbeiten sind Konzept-Demos zur Veranschaulichung der Möglichkeiten — keine echten Kunden­projekte.</p>
+  </div>
+
+  <article class="case" data-reveal>
+    <div class="case-image">
+      <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=1600&q=80" alt="Volta Eyewear" />
+    </div>
+    <div class="case-meta">
+      <span class="case-no">001 · Konzept</span>
+      <h3>Volta Eyewear</h3>
+      <p class="case-tag">E-Commerce · WebGL Konfigurator</p>
+      <p>Brillen drehen sich im Browser wie auf dem Tisch. 3D-Konfigurator als Showcase für interaktiven Produkt-Verkauf.</p>
+      <a href="volta.html" class="case-link">Live-Konfigurator öffnen →</a>
+    </div>
+  </article>
+
+  <article class="case reverse" data-reveal>
+    <div class="case-image">
+      <img src="https://images.unsplash.com/photo-1565008447742-97f6f38c985c?w=1600&q=80" alt="Hyperloop Tokyo" />
+    </div>
+    <div class="case-meta">
+      <span class="case-no">002 · Konzept</span>
+      <h3>Hyperloop Tokyo</h3>
+      <p class="case-tag">Brand Site · Scroll-Story</p>
+      <p>Eine 12-Sektionen-Choreographie als Showcase für narrative Scroll-Erlebnisse — Geschwindigkeit als Designprinzip.</p>
+      <a href="#" class="case-link">Konzept ansehen →</a>
+    </div>
+  </article>
+
+  <article class="case" data-reveal>
+    <div class="case-image">
+      <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=1600&q=80" alt="Atlas Coffee" />
+    </div>
+    <div class="case-meta">
+      <span class="case-no">003 · Konzept</span>
+      <h3>Atlas Coffee</h3>
+      <p class="case-tag">D2C · 3D Packaging</p>
+      <p>Sechs Bohnen-Sorten als rotierende 3D-Modelle. Demo für Marken, die ihre Verpackung digital erlebbar machen wollen.</p>
+      <a href="#" class="case-link">Konzept ansehen →</a>
+    </div>
+  </article>
+
+  <article class="case reverse" data-reveal>
+    <div class="case-image">
+      <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1600&q=80" alt="Mercury Workspace" />
+    </div>
+    <div class="case-meta">
+      <span class="case-no">004 · Konzept</span>
+      <h3>Mercury Workspace</h3>
+      <p class="case-tag">SaaS · Marketing Site</p>
+      <p>Produkt-Tour mit Parallax-Schichten und animierten UI-Mockups. Showcase für moderne SaaS-Präsentation.</p>
+      <a href="#" class="case-link">Konzept ansehen →</a>
+    </div>
+  </article>
+
+  <article class="case" data-reveal>
+    <div class="case-image">
+      <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1600&q=80" alt="Stratos Audio" />
+    </div>
+    <div class="case-meta">
+      <span class="case-no">005 · Konzept</span>
+      <h3>Stratos Audio</h3>
+      <p class="case-tag">Hardware · Produktseite</p>
+      <p>Kopfhörer-Explosion mit GLB-Modell, exploded view per Scroll. Demo für Hardware-Brands mit hohem Designanspruch.</p>
+      <a href="#" class="case-link">Konzept ansehen →</a>
+    </div>
+  </article>
+
+  <article class="case reverse" data-reveal>
+    <div class="case-image">
+      <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=1600&q=80" alt="Foundry Magazine" />
+    </div>
+    <div class="case-meta">
+      <span class="case-no">006 · Konzept</span>
+      <h3>Foundry Magazine</h3>
+      <p class="case-tag">Editorial · Long-Form</p>
+      <p>Print-Anmutung im Browser. Kerning, Spalten, Marginalien — Demo für editoriale Qualität im Web.</p>
+      <a href="#" class="case-link">Konzept ansehen →</a>
+    </div>
+  </article>
+</section>
+
+<section id="process" class="process">
+  <div class="section-head">
+    <p class="kicker">— So arbeite ich</p>
+    <h2 class="section-title">Vier Phasen. <em>Keine</em> Überraschungen.</h2>
+  </div>
+  <div class="process-grid">
+    <div class="phase" data-reveal>
+      <span class="phase-no">/01</span>
+      <h4>Discovery</h4>
+      <p>Eine Woche. Workshop, Audit, Wettbewerber-Tour. Am Ende: ein Brief, den Sie verstehen.</p>
+    </div>
+    <div class="phase" data-reveal>
+      <span class="phase-no">/02</span>
+      <h4>Direction</h4>
+      <p>Zwei Routen, eine gewinnt. Mood, Type, Motion-Prinzipien — als klickbarer Prototyp.</p>
+    </div>
+    <div class="phase" data-reveal>
+      <span class="phase-no">/03</span>
+      <h4>Build</h4>
+      <p>Sechs bis zehn Wochen. Sie sehen täglich, was passiert. Ich schreibe den Code, der live geht.</p>
+    </div>
+    <div class="phase" data-reveal>
+      <span class="phase-no">/04</span>
+      <h4>Launch & Lift</h4>
+      <p>Performance-Tuning, Analytics, Begleitung. Damit der Launch nicht das Ende, sondern der Anfang ist.</p>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="studio">
+  <div class="studio-grid">
+    <div class="studio-image">
+      <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=1400&q=80" alt="Arbeitsplatz" />
+    </div>
+    <div class="studio-text">
+      <p class="kicker">— Über mich</p>
+      <h2 class="section-title">Solo. <em>Spitz.</em> Schnell.</h2>
+      <p>Belkis Aslani — Freelance Web-Designer & Independent Developer aus Ludwigsburg. Ich arbeite allein, weltweit, je nach Auftrag. Designer, der programmiert. Programmierer, der zeichnet. Direkter Draht, keine Agentur-Schichten dazwischen.</p>
+      <div class="numbers">
+        <div><span data-text="&lt; 24h">&lt; 24h</span><p>Reaktions­zeit</p></div>
+        <div><span data-text="Solo">Solo</span><p>kein Agentur-Aufschlag</p></div>
+        <div><span data-text="Welt">Welt</span><p>remote überall einsetzbar</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="contact-inner">
+    <p class="kicker">— Briefing</p>
+    <h2 class="contact-title">
+      <span>Bereit, etwas zu bauen,</span>
+      <span class="italic">das man sich merkt?</span>
+    </h2>
+    <a href="mailto:belkis.aslani@gmail.com" class="contact-mail">belkis.aslani@gmail.com</a>
+    <div class="contact-meta">
+      <div><p>Telefon</p><span><a href="tel:+4917681462526">+49 176 81462526</a></span></div>
+      <div><p>GitHub</p><span><a href="https://github.com/BEKO2210" target="_blank" rel="noopener">github.com/BEKO2210</a></span></div>
+      <div><p>Standort</p><span>Ludwigsburg · weltweit</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>© 2026 BELK° — Belkis Aslani</div>
+  <div>Demo-Portfolio · zur Präsentation</div>
+  <div>Ludwigsburg / 48.9°N</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
