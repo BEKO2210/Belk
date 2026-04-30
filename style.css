@@ -93,12 +93,21 @@ img { max-width: 100%; display: block; }
 
 /* Hero */
 .hero {
-  position: relative; min-height: 100vh; padding: 120px 40px 60px;
+  position: relative;
+  /* dvh = "dynamic viewport height" — atmet nicht mit der Adressleiste mit;
+     Fallback auf 100vh für Browser ohne dvh-Support */
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 120px 40px 60px;
   display: flex; flex-direction: column; justify-content: center;
   overflow: hidden;
 }
 #three-canvas {
   position: absolute; inset: 0; z-index: 0; opacity: 0.85;
+  /* Canvas darf nicht durch Layout gestreckt werden — JS setzt die Pixelmaße */
+  width: 100%; height: 100%;
+  display: block;
+  will-change: transform;
 }
 .hero-content { position: relative; z-index: 2; max-width: 1100px; }
 .kicker {

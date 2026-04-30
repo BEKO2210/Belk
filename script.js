@@ -23,11 +23,21 @@ document.querySelectorAll('a, button, .case-image').forEach(el => {
 /* ───────── 2. Three.js Hero Scene ───────── */
 const canvas = document.getElementById('three-canvas');
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+
+// Stabile Viewport-Maße: ignorieren mobile Adressleisten-Toggles beim Scrollen
+const stableW = () => window.innerWidth;
+const stableH = () => Math.max(
+  document.documentElement.clientHeight,
+  window.visualViewport ? window.visualViewport.height : 0,
+  window.innerHeight
+);
+let viewW = stableW(), viewH = stableH();
+
+const camera = new THREE.PerspectiveCamera(60, viewW / viewH, 0.1, 100);
 camera.position.z = 6;
 
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(viewW, viewH, false);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 // Wireframe icosahedron — abstract central object
@@ -71,33 +81,61 @@ scene.add(points);
 
 let pointerX = 0, pointerY = 0;
 window.addEventListener('mousemove', (e) => {
-  pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
-  pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+  pointerX = (e.clientX / viewW - 0.5) * 2;
+  pointerY = (e.clientY / viewH - 0.5) * 2;
 });
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+// Resize: ignoriert kleine Höhensprünge (Mobile-Adressleiste); reagiert nur
+// auf echte Layout-Wechsel (Width-Change oder Höhe > 140px). Wird per rAF
+// debounced, damit der Render-Loop ungestört weiterläuft.
+let resizePending = false;
+function applyResize() {
+  resizePending = false;
+  const newW = stableW();
+  const newH = stableH();
+  const dw = Math.abs(newW - viewW);
+  const dh = Math.abs(newH - viewH);
+  if (dw < 1 && dh < 140) return; // mobile URL-bar collapse: ignorieren
+  viewW = newW;
+  viewH = newH;
+  camera.aspect = viewW / viewH;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  // Offset live anpassen
-  heroOffsetX = computeHeroOffsetX();
-  mesh.position.x = heroOffsetX;
-  innerMesh.position.x = heroOffsetX;
-});
+  renderer.setSize(viewW, viewH, false);
+  heroOffsetX = computeHeroOffsetX(); // wird im Loop sanft nachgezogen
+}
+function onResize() {
+  if (resizePending) return;
+  resizePending = true;
+  requestAnimationFrame(applyResize);
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+
+// Smoothed mesh position — folgt heroOffsetX gedämpft, kein Snap
+let smoothOffsetX = heroOffsetX;
+const camLerp = { x: 0, y: 0 };
 
 (function animate() {
+  // Konstante Mikro-Rotation
   mesh.rotation.x += 0.0028;
   mesh.rotation.y += 0.0042;
   innerMesh.rotation.x -= 0.0015;
   innerMesh.rotation.y -= 0.0025;
   points.rotation.y += 0.0006;
 
-  // parallax — leichter Drift um die Offset-Position
-  const targetX = heroOffsetX + pointerX * 0.6;
+  // Offset-Lerp: bei Layout-Wechsel gleitet die Kugel sanft an die neue Position
+  smoothOffsetX += (heroOffsetX - smoothOffsetX) * 0.06;
+  mesh.position.x = smoothOffsetX;
+  innerMesh.position.x = smoothOffsetX;
+
+  // Pointer-Parallax: doppelt gedämpft für absolut weiche Bewegung
+  const targetX = smoothOffsetX + pointerX * 0.6;
   const targetY = -pointerY * 0.4;
-  camera.position.x += (targetX - camera.position.x) * 0.04;
-  camera.position.y += (targetY - camera.position.y) * 0.04;
-  camera.lookAt(heroOffsetX, 0, 0);
+  camLerp.x += (targetX - camLerp.x) * 0.05;
+  camLerp.y += (targetY - camLerp.y) * 0.05;
+  camera.position.x += (camLerp.x - camera.position.x) * 0.12;
+  camera.position.y += (camLerp.y - camera.position.y) * 0.12;
+  camera.lookAt(smoothOffsetX, 0, 0);
 
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
